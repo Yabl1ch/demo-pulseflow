@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { Activity, ArrowDownRight, ArrowUpRight, CheckCircle2, Clock3, GitBranch, TrendingUp } from 'lucide-react';
 
 type PeriodKey = '7d' | '30d' | '90d';
 
@@ -29,7 +28,7 @@ const PERIOD_DATA: Record<PeriodKey, PeriodDataset> = {
   '7d': {
     id: '7d',
     label: '7 дней',
-    subtitle: 'Оперативный срез за текущую неделю',
+    subtitle: 'Оперативный срез текущей недели.',
     responseTime: '14 сек',
     responseDelta: '-84%',
     conversion: '34,8%',
@@ -55,7 +54,7 @@ const PERIOD_DATA: Record<PeriodKey, PeriodDataset> = {
   '30d': {
     id: '30d',
     label: '30 дней',
-    subtitle: 'Динамика заявок по пятидневкам',
+    subtitle: 'Динамика заявок по пятидневкам.',
     responseTime: '17 сек',
     responseDelta: '-79%',
     conversion: '32,1%',
@@ -81,7 +80,7 @@ const PERIOD_DATA: Record<PeriodKey, PeriodDataset> = {
   '90d': {
     id: '90d',
     label: 'Квартал',
-    subtitle: 'Рост обработки после запуска правил SLA',
+    subtitle: 'Рост обработки после запуска правил SLA.',
     responseTime: '19 сек',
     responseDelta: '-76%',
     conversion: '30,6%',
@@ -187,34 +186,14 @@ export function HeroDashboard() {
   const activeDealCoord = dealCoords[hoveredIdx] ?? dealCoords[dealCoords.length - 1];
 
   return (
-    <div className="arch-card relative overflow-hidden rounded-2xl p-5 sm:p-6">
-      {/* Subtle static top highlight */}
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#3B82F6]/60 to-transparent"
-        aria-hidden="true"
-      />
-
-      {/* Dashboard Header */}
-      <div className="flex flex-col gap-3 border-b border-slate-800/80 pb-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="pf-dash">
+      <div className="pf-dash__head">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#06B6D4] opacity-60" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#06B6D4]" />
-            </span>
-            <span className="font-mono-num text-[11px] font-medium uppercase tracking-[0.12em] text-[#06B6D4]">
-              Live-мониторинг · Отдел продаж
-            </span>
-          </div>
-          <p className="mt-1 text-xs text-slate-400">{dataset.subtitle}</p>
+          <span className="pf-dash__eyebrow">Мониторинг · Отдел продаж</span>
+          <p className="pf-dash__subtitle">{dataset.subtitle}</p>
         </div>
 
-        {/* Period Switcher */}
-        <div
-          className="inline-flex rounded-lg border border-slate-800 bg-[#090D16] p-1"
-          role="tablist"
-          aria-label="Период аналитики"
-        >
+        <div className="pf-tabs" role="tablist" aria-label="Период аналитики">
           {PERIOD_ORDER.map((key) => {
             const isActive = period === key;
             return (
@@ -224,11 +203,7 @@ export function HeroDashboard() {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setPeriod(key)}
-                className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all duration-200 cursor-pointer ${
-                  isActive
-                    ? 'bg-[#3B82F6] text-white shadow-[0_4px_14px_-2px_rgba(59,130,246,0.55)]'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
+                className={`pf-tabs__btn${isActive ? ' is-active' : ''}`}
               >
                 {PERIOD_DATA[key].label}
               </button>
@@ -237,263 +212,187 @@ export function HeroDashboard() {
         </div>
       </div>
 
-      {/* KPI Row */}
-      <div className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-3">
-        <div className="rounded-xl border border-slate-800/90 bg-[#090D16]/90 p-3 sm:p-3.5">
-          <div className="flex items-center justify-between text-[11px] text-slate-400">
-            <span className="truncate">Средний ответ</span>
-            <Clock3 className="h-3.5 w-3.5 shrink-0 text-[#06B6D4]" />
-          </div>
-          <div className="mt-1.5 flex items-baseline gap-1.5 flex-wrap">
-            <span className="font-mono-num text-lg font-bold tracking-tight text-white sm:text-xl">
-              {dataset.responseTime}
-            </span>
-            <span className="inline-flex items-center gap-0.5 rounded bg-cyan-500/10 px-1.5 py-0.5 font-mono-num text-[10px] font-semibold text-[#06B6D4]">
-              <ArrowDownRight className="h-3 w-3" />
-              {dataset.responseDelta}
-            </span>
+      <div className="pf-dash__kpis">
+        <div className="pf-kpi">
+          <span className="pf-kpi__label">Средний ответ</span>
+          <div className="pf-kpi__row">
+            <span className="pf-kpi__value">{dataset.responseTime}</span>
+            <span className="pf-kpi__delta pf-kpi__delta--cyan">{dataset.responseDelta}</span>
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-800/90 bg-[#090D16]/90 p-3 sm:p-3.5">
-          <div className="flex items-center justify-between text-[11px] text-slate-400">
-            <span className="truncate">Конверсия</span>
-            <TrendingUp className="h-3.5 w-3.5 shrink-0 text-[#3B82F6]" />
-          </div>
-          <div className="mt-1.5 flex items-baseline gap-1.5 flex-wrap">
-            <span className="font-mono-num text-lg font-bold tracking-tight text-white sm:text-xl">
-              {dataset.conversion}
-            </span>
-            <span className="inline-flex items-center gap-0.5 rounded bg-blue-500/15 px-1.5 py-0.5 font-mono-num text-[10px] font-semibold text-blue-400">
-              <ArrowUpRight className="h-3 w-3" />
-              {dataset.conversionDelta}
-            </span>
+        <div className="pf-kpi">
+          <span className="pf-kpi__label">Конверсия</span>
+          <div className="pf-kpi__row">
+            <span className="pf-kpi__value">{dataset.conversion}</span>
+            <span className="pf-kpi__delta pf-kpi__delta--blue">{dataset.conversionDelta}</span>
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-800/90 bg-[#090D16]/90 p-3 sm:p-3.5">
-          <div className="flex items-center justify-between text-[11px] text-slate-400">
-            <span className="truncate">Заявок</span>
-            <Activity className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-          </div>
-          <div className="mt-1.5 flex items-baseline gap-1.5 flex-wrap">
-            <span className="font-mono-num text-lg font-bold tracking-tight text-white sm:text-xl">
-              {dataset.totalLeads}
-            </span>
-            <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono-num text-[10px] font-medium text-slate-300">
-              {dataset.autoRate}
-            </span>
+        <div className="pf-kpi">
+          <span className="pf-kpi__label">Обработано</span>
+          <div className="pf-kpi__row">
+            <span className="pf-kpi__value">{dataset.totalLeads}</span>
+            <span className="pf-kpi__delta pf-kpi__delta--muted">{dataset.autoRate}</span>
           </div>
         </div>
       </div>
 
-      {/* SVG Chart Surface */}
-      <div className="mt-4 rounded-xl border border-slate-800/90 bg-[#090D16]/95 p-3.5 sm:p-4">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-4 text-[11px]">
-            <span className="inline-flex items-center gap-1.5 text-slate-300">
-              <span className="h-2 w-2 rounded-sm bg-[#3B82F6]" />
-              Входящие заявки
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-slate-300">
-              <span className="h-2 w-2 rounded-sm bg-[#06B6D4]" />
-              Закрыто в сделку
-            </span>
+      <div className="pf-chart-box">
+        <div className="pf-chart-box__bar">
+          <div className="pf-legend">
+            <span className="pf-legend__item">Входящие заявки</span>
+            <span className="pf-legend__item pf-legend__item--cyan">Закрыто в сделку</span>
           </div>
 
-          {/* Active point live telemetry badge */}
-          <div className="flex items-center gap-2 rounded-md border border-slate-800 bg-[#111827] px-2.5 py-1 font-mono-num text-[11px]">
-            <span className="text-slate-400">{activePoint.label}:</span>
-            <span className="font-semibold text-blue-400">{activePoint.leads} заяв.</span>
-            <span className="text-slate-600">/</span>
-            <span className="font-semibold text-[#06B6D4]">{activePoint.deals} сдел.</span>
-            <span className="hidden text-slate-600 sm:inline">/</span>
-            <span className="hidden text-slate-300 sm:inline">{activePoint.responseSec}с ответ</span>
+          <div className="pf-telemetry">
+            {activePoint.label}: <span className="pf-telemetry__blue">{activePoint.leads} заяв.</span> /{' '}
+            <span className="pf-telemetry__cyan">{activePoint.deals} сдел.</span> / {activePoint.responseSec}с
           </div>
         </div>
 
-        <div className="relative w-full">
-          <svg
-            viewBox={`0 0 ${CHART_W} ${CHART_H}`}
-            className="h-auto w-full overflow-visible"
-            role="img"
-            aria-label="График заявок и закрытых сделок за выбранный период"
-          >
-            <defs>
-              <linearGradient id="pfLeadsGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.32" />
-                <stop offset="100%" stopColor="#3B82F6" stopOpacity="0.01" />
-              </linearGradient>
-              <linearGradient id="pfDealsGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#06B6D4" stopOpacity="0.28" />
-                <stop offset="100%" stopColor="#06B6D4" stopOpacity="0.01" />
-              </linearGradient>
-            </defs>
+        <svg
+          viewBox={`0 0 ${CHART_W} ${CHART_H}`}
+          className="pf-chart-svg"
+          role="img"
+          aria-label="График заявок и закрытых сделок за выбранный период"
+        >
+          <defs>
+            <linearGradient id="pfLeadsFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#3B82F6" stopOpacity="0.01" />
+            </linearGradient>
+            <linearGradient id="pfDealsFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#06B6D4" stopOpacity="0.24" />
+              <stop offset="100%" stopColor="#06B6D4" stopOpacity="0.01" />
+            </linearGradient>
+          </defs>
 
-            {/* Horizontal grid lines */}
-            {gridTicks.map((tick) => (
-              <g key={tick.value}>
-                <line
-                  x1={PAD_LEFT}
-                  y1={tick.y}
-                  x2={CHART_W - PAD_RIGHT}
-                  y2={tick.y}
-                  stroke="rgba(148, 163, 184, 0.12)"
-                  strokeDasharray="3 4"
+          {gridTicks.map((tick) => (
+            <g key={tick.value}>
+              <line
+                x1={PAD_LEFT}
+                y1={tick.y}
+                x2={CHART_W - PAD_RIGHT}
+                y2={tick.y}
+                stroke="rgba(148, 163, 184, 0.14)"
+                strokeDasharray="3 4"
+              />
+              <text x={PAD_LEFT - 8} y={tick.y + 3.5} textAnchor="end" className="pf-chart-tick">
+                {tick.value}
+              </text>
+            </g>
+          ))}
+
+          <line
+            x1={activeCoord.x}
+            y1={PAD_TOP}
+            x2={activeCoord.x}
+            y2={baselineY}
+            stroke="rgba(59, 130, 246, 0.4)"
+            strokeWidth="1"
+            strokeDasharray="3 3"
+          />
+
+          <path d={leadArea} fill="url(#pfLeadsFill)" className="pf-chart-path" />
+          <path d={dealArea} fill="url(#pfDealsFill)" className="pf-chart-path" />
+
+          <path
+            d={leadPath}
+            fill="none"
+            stroke="#3B82F6"
+            strokeWidth="2.3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="pf-chart-path"
+          />
+          <path
+            d={dealPath}
+            fill="none"
+            stroke="#06B6D4"
+            strokeWidth="2.1"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="pf-chart-path"
+          />
+
+          {dataset.points.map((pt, index) => {
+            const lc = leadCoords[index];
+            const dc = dealCoords[index];
+            const isSelected = index === hoveredIdx;
+            const hitW = plotW / dataset.points.length;
+
+            return (
+              <g
+                key={pt.label}
+                style={{ cursor: 'pointer' }}
+                onMouseEnter={() => setHoveredIdx(index)}
+                onClick={() => setHoveredIdx(index)}
+              >
+                <rect x={lc.x - hitW / 2} y={PAD_TOP} width={hitW} height={plotH + PAD_BOTTOM} fill="transparent" />
+                <circle
+                  cx={lc.x}
+                  cy={lc.y}
+                  r={isSelected ? 4.8 : 2.8}
+                  fill={isSelected ? '#FFFFFF' : '#3B82F6'}
+                  stroke="#3B82F6"
+                  strokeWidth={isSelected ? 2.4 : 1.4}
+                />
+                <circle
+                  cx={dc.x}
+                  cy={dc.y}
+                  r={isSelected ? 4.4 : 2.4}
+                  fill={isSelected ? '#FFFFFF' : '#06B6D4'}
+                  stroke="#06B6D4"
+                  strokeWidth={isSelected ? 2.4 : 1.4}
                 />
                 <text
-                  x={PAD_LEFT - 8}
-                  y={tick.y + 3.5}
-                  textAnchor="end"
-                  className="fill-slate-500 font-mono-num text-[10px]"
+                  x={lc.x}
+                  y={CHART_H - 6}
+                  textAnchor="middle"
+                  className={`pf-chart-axis${isSelected ? ' is-active' : ''}`}
                 >
-                  {tick.value}
+                  {pt.label}
                 </text>
               </g>
-            ))}
+            );
+          })}
 
-            {/* Active vertical guide */}
-            <line
-              x1={activeCoord.x}
-              y1={PAD_TOP}
-              x2={activeCoord.x}
-              y2={baselineY}
-              stroke="rgba(59, 130, 246, 0.35)"
-              strokeWidth="1"
-              strokeDasharray="3 3"
-            />
-
-            {/* Area fills */}
-            <path d={leadArea} fill="url(#pfLeadsGrad)" className="chart-path" />
-            <path d={dealArea} fill="url(#pfDealsGrad)" className="chart-path" />
-
-            {/* Curve lines */}
-            <path
-              d={leadPath}
-              fill="none"
-              stroke="#3B82F6"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="chart-path"
-            />
-            <path
-              d={dealPath}
-              fill="none"
-              stroke="#06B6D4"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="chart-path"
-            />
-
-            {/* X-axis labels & interactive columns */}
-            {dataset.points.map((pt, index) => {
-              const lc = leadCoords[index];
-              const dc = dealCoords[index];
-              const isSelected = index === hoveredIdx;
-              const hitW = plotW / dataset.points.length;
-
-              return (
-                <g
-                  key={pt.label}
-                  className="cursor-pointer"
-                  onMouseEnter={() => setHoveredIdx(index)}
-                  onClick={() => setHoveredIdx(index)}
-                >
-                  <rect
-                    x={lc.x - hitW / 2}
-                    y={PAD_TOP}
-                    width={hitW}
-                    height={plotH + PAD_BOTTOM}
-                    fill="transparent"
-                  />
-                  <circle
-                    cx={lc.x}
-                    cy={lc.y}
-                    r={isSelected ? 5 : 3}
-                    fill={isSelected ? '#FFFFFF' : '#3B82F6'}
-                    stroke="#3B82F6"
-                    strokeWidth={isSelected ? 2.5 : 1.5}
-                    className="transition-all duration-200"
-                  />
-                  <circle
-                    cx={dc.x}
-                    cy={dc.y}
-                    r={isSelected ? 4.5 : 2.5}
-                    fill={isSelected ? '#FFFFFF' : '#06B6D4'}
-                    stroke="#06B6D4"
-                    strokeWidth={isSelected ? 2.5 : 1.5}
-                    className="transition-all duration-200"
-                  />
-                  <text
-                    x={lc.x}
-                    y={CHART_H - 6}
-                    textAnchor="middle"
-                    className={`font-mono-num text-[10px] transition-colors ${
-                      isSelected ? 'fill-white font-semibold' : 'fill-slate-500'
-                    }`}
-                  >
-                    {pt.label}
-                  </text>
-                </g>
-              );
-            })}
-
-            {/* Subtle halo on selected points */}
-            <circle
-              cx={activeCoord.x}
-              cy={activeCoord.y}
-              r="9"
-              fill="rgba(59, 130, 246, 0.2)"
-              className="pointer-events-none"
-            />
-            <circle
-              cx={activeDealCoord.x}
-              cy={activeDealCoord.y}
-              r="8"
-              fill="rgba(6, 182, 212, 0.2)"
-              className="pointer-events-none"
-            />
-          </svg>
-        </div>
+          <circle cx={activeCoord.x} cy={activeCoord.y} r="8" fill="rgba(59, 130, 246, 0.2)" pointerEvents="none" />
+          <circle
+            cx={activeDealCoord.x}
+            cy={activeDealCoord.y}
+            r="7"
+            fill="rgba(6, 182, 212, 0.2)"
+            pointerEvents="none"
+          />
+        </svg>
       </div>
 
-      {/* Routing Channels Breakdown */}
-      <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
-        {dataset.channels.map((channel) => (
-          <div
-            key={channel.name}
-            className="flex flex-col justify-between rounded-lg border border-slate-800/80 bg-[#0D1424] px-3 py-2.5"
-          >
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-slate-200">{channel.name}</span>
-              <span className="font-mono-num text-[11px] text-slate-400">{channel.count}</span>
+      <div className="pf-channels">
+        {dataset.channels.map((channel, idx) => (
+          <div key={channel.name} className="pf-channel">
+            <div className="pf-channel__top">
+              <span>{channel.name}</span>
+              <span className="pf-mono">{channel.count}</span>
             </div>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+            <div className="pf-channel__track">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#3B82F6] to-[#06B6D4] transition-all duration-500"
+                className={`pf-channel__fill${idx === 1 ? ' pf-channel__fill--cyan' : ''}`}
                 style={{ width: `${channel.share}%` }}
               />
             </div>
-            <div className="mt-1.5 flex items-center justify-between font-mono-num text-[10px] text-slate-400">
+            <div className="pf-channel__meta">
               <span>Доля {channel.share}%</span>
-              <span className="text-[#06B6D4]">{channel.latency}</span>
+              <span className="pf-channel__latency">{channel.latency}</span>
             </div>
           </div>
         ))}
       </div>
 
-      {/* Live Pipeline Footer */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-3 text-[11px] text-slate-400">
-        <div className="flex items-center gap-1.5">
-          <GitBranch className="h-3.5 w-3.5 text-[#3B82F6]" />
-          <span>Правило #04: Заявка &gt; 150 000 ₽ → Senior-менеджер + Telegram</span>
-        </div>
-        <div className="flex items-center gap-1 text-[#06B6D4] font-mono-num">
-          <CheckCircle2 className="h-3.5 w-3.5" />
-          <span>0 потерь</span>
-        </div>
+      <div className="pf-dash__foot">
+        <span>Правило #04: Заявка от 150 000 ₽ → старший менеджер и Telegram</span>
+        <span className="pf-dash__ok">0 потерь</span>
       </div>
     </div>
   );

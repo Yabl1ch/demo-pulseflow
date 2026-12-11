@@ -36,7 +36,7 @@ export function Reveal({ children, delayMs = 0, className = '', immediate = fals
           }
         }
       },
-      { threshold: 0.08, rootMargin: '0px 0px -32px 0px' }
+      { threshold: 0.01, rootMargin: '0px 0px 60px 0px' }
     );
 
     observer.observe(node);
@@ -50,7 +50,7 @@ export function Reveal({ children, delayMs = 0, className = '', immediate = fals
     <div
       ref={ref}
       style={{ transitionDelay: `${delayMs}ms` }}
-      className={`reveal-item ${visible ? 'is-visible' : ''} ${className}`}
+      className={`pf-reveal${visible ? ' is-visible' : ''}${className ? ` ${className}` : ''}`}
     >
       {children}
     </div>
